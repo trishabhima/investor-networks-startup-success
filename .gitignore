@@ -1,17 +1,23 @@
-# output files
-*.pdf
-
-# archive files
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
 *.zip
-*.rar
-
-# latex intermediaries
 *.aux
+*.log
+*.out
 *.bbl
 *.bcf
 *.blg
-*.fdb_latexmk
-*.fls
-*.log
-*.out
-*.xml
+*.run.xml
+*.toc
+
+# python / mac
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+*.toc
+*.run.xml

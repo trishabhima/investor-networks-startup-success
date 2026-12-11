@@ -1,0 +1,8 @@
+,mean_abs_shap_logodds
+Investor history,0.6965828
+Company age,0.21639806
+Industry,0.21471983
+Network centrality,0.17625424
+Location,0.16516605
+First round,0.1573697
+Investor presence,0.0114417225

@@ -1,0 +1,54 @@
+{
+  "design": "fo24",
+  "name": "ctrl",
+  "validate": false,
+  "features": [
+    "first_round_amount_usd",
+    "n_rounds_at_cutoff",
+    "first_round_type",
+    "category_code",
+    "state_code",
+    "region",
+    "age_at_cutoff_yrs",
+    "inv_has_records"
+  ],
+  "train_max": 2008,
+  "test_years": [
+    2009,
+    2010
+  ],
+  "n_train": 5273,
+  "n_test": 3380,
+  "pos_train": 1827,
+  "pos_test": 1330,
+  "results": {
+    "logistic": {
+      "roc_auc": 0.6675175132954339,
+      "auc_ci95": [
+        0.6495026807345242,
+        0.6859951657730257
+      ],
+      "avg_precision": 0.5471510611668646,
+      "ap_ci95": [
+        0.5202132614704359,
+        0.5757538975594237
+      ],
+      "capture_top10": 0.16917293233082706,
+      "base_rate": 0.39349112426035504
+    },
+    "xgboost": {
+      "roc_auc": 0.6701621125985695,
+      "auc_ci95": [
+        0.6514670381539283,
+        0.6881392591591591
+      ],
+      "avg_precision": 0.5660296604338485,
+      "ap_ci95": [
+        0.5375483792575302,
+        0.5953036503069394
+      ],
+      "capture_top10": 0.17142857142857143,
+      "base_rate": 0.39349112426035504
+    }
+  }
+}

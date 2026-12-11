@@ -1,0 +1,7 @@
+# Versions used for the frozen run (Python 3.12-compatible). Other versions may shift results in the 3rd decimal.
+pandas==2.3.3
+numpy==2.2.6
+scikit-learn==1.7.2
+scipy==1.15.3
+networkx==3.4.2
+xgboost==3.2.0

@@ -1,0 +1,53 @@
+{
+  "design": "h3_records",
+  "name": "model1",
+  "validate": false,
+  "features": [
+    "first_round_amount_usd",
+    "n_rounds_at_cutoff",
+    "first_round_type",
+    "category_code",
+    "state_code",
+    "region",
+    "age_at_cutoff_yrs"
+  ],
+  "train_max": 2008,
+  "test_years": [
+    2009,
+    2010
+  ],
+  "n_train": 4313,
+  "n_test": 1742,
+  "pos_train": 391,
+  "pos_test": 182,
+  "results": {
+    "logistic": {
+      "roc_auc": 0.603419977458439,
+      "auc_ci95": [
+        0.5581397724175299,
+        0.6482240421792727
+      ],
+      "avg_precision": 0.15769083366932674,
+      "ap_ci95": [
+        0.12464652728930453,
+        0.20139138349488866
+      ],
+      "capture_top10": 0.15934065934065933,
+      "base_rate": 0.1044776119402985
+    },
+    "xgboost": {
+      "roc_auc": 0.6092543674274443,
+      "auc_ci95": [
+        0.5606651810763491,
+        0.6529881784134598
+      ],
+      "avg_precision": 0.1622469975801516,
+      "ap_ci95": [
+        0.12886130871131182,
+        0.20789515319280366
+      ],
+      "capture_top10": 0.2087912087912088,
+      "base_rate": 0.1044776119402985
+    }
+  }
+}

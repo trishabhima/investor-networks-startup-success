@@ -1,0 +1,109 @@
+,mean_abs_shap_logodds
+money__inv_mean_portfolio_n,0.20592846
+money__inv_count_n,0.20161515
+num__age_at_cutoff_yrs,0.17605403
+money__inv_max_portfolio_n,0.16912536
+money__inv_max_diversity_n,0.14247881
+cat__category_code_web,0.13823904
+money__first_round_amount_usd,0.13663715
+num__missingindicator_age_at_cutoff_yrs,0.1305793
+cat__region_SF Bay,0.11921409
+num__inv_max_experience_yrs,0.06939229
+cat__category_code_biotech,0.064600155
+num__inv_frac_no_history,0.05456995
+cat__first_round_type_series-a,0.047339473
+cat__category_code_games_video,0.046001192
+cat__category_code_cleantech,0.027852999
+cat__category_code_software,0.027173461
+cat__category_code_mobile,0.02615732
+num__inv_has_records,0.02313525
+cat__state_code_MA,0.02272565
+cat__state_code_CO,0.02216904
+cat__state_code_CA,0.021848654
+cat__first_round_type_angel,0.020745499
+cat__first_round_type_series-c+,0.019020202
+cat__first_round_type_venture,0.017194998
+money__missingindicator_first_round_amount_usd,0.017126571
+cat__category_code_enterprise,0.016854871
+cat__region_infrequent_sklearn,0.016724836
+cat__category_code_hardware,0.016439173
+cat__region_Seattle,0.013627187
+cat__category_code_ecommerce,0.01360092
+cat__state_code_PA,0.010963073
+cat__category_code_security,0.0102400705
+cat__first_round_type_series-b,0.009243054
+num__missingindicator_inv_frac_no_history,0.006629896
+cat__state_code_NY,0.0062251985
+cat__category_code_network_hosting,0.005998046
+cat__region_San Diego,0.0053447997
+cat__region_New York,0.005086757
+cat__category_code_semiconductor,0.0028315193
+cat__category_code_advertising,0.0026926072
+cat__state_code_TX,0.0026569664
+cat__state_code_VA,0.0023941218
+cat__region_Denver,0.0018017275
+cat__category_code_missing,0.0017888932
+cat__category_code_public_relations,0.0016614548
+cat__region_Los Angeles,0.0013815112
+cat__state_code_WA,0.0011973939
+cat__region_Boston,0.0010916974
+cat__region_Austin,0.0
+cat__region_California - Other,0.0
+cat__region_Chicago,0.0
+cat__region_Houston,0.0
+cat__region_Cleveland,0.0
+cat__region_Dallas,0.0
+cat__region_Atlanta,0.0
+cat__state_code_infrequent_sklearn,0.0
+cat__region_Detroit,0.0
+cat__state_code_missing,0.0
+cat__category_code_education,0.0
+cat__region_Minneapolis,0.0
+cat__region_Philadelphia,0.0
+cat__region_Phoenix,0.0
+cat__state_code_WI,0.0
+cat__region_Portland,0.0
+cat__region_Raleigh-Durham,0.0
+num__n_rounds_at_cutoff,0.0
+cat__region_Sacramento,0.0
+cat__region_Saint Louis,0.0
+cat__region_Salt Lake City,0.0
+cat__region_Santa Barbara,0.0
+cat__region_TBD,0.0
+cat__region_Tampa,0.0
+cat__region_United States - Other,0.0
+cat__region_Washington DC,0.0
+cat__region_Pittsburg,0.0
+cat__state_code_OH,0.0
+cat__state_code_UT,0.0
+cat__state_code_TN,0.0
+cat__category_code_health,0.0
+cat__category_code_manufacturing,0.0
+cat__category_code_medical,0.0
+cat__category_code_messaging,0.0
+cat__category_code_consulting,0.0
+cat__category_code_music,0.0
+cat__category_code_other,0.0
+cat__category_code_search,0.0
+cat__category_code_social,0.0
+cat__category_code_analytics,0.0
+cat__category_code_infrequent_sklearn,0.0
+cat__state_code_AZ,0.0
+cat__first_round_type_infrequent_sklearn,0.0
+cat__state_code_CT,0.0
+cat__state_code_FL,0.0
+cat__state_code_GA,0.0
+cat__first_round_type_other,0.0
+cat__state_code_IN,0.0
+cat__state_code_MD,0.0
+cat__state_code_ME,0.0
+cat__state_code_MI,0.0
+cat__state_code_MN,0.0
+cat__state_code_MO,0.0
+cat__state_code_NC,0.0
+cat__state_code_NH,0.0
+cat__state_code_NJ,0.0
+cat__state_code_NV,0.0
+cat__category_code_finance,0.0
+cat__state_code_OR,0.0
+cat__state_code_IL,0.0

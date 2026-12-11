@@ -1,0 +1,60 @@
+{
+  "design": "old2011",
+  "name": "model2",
+  "validate": false,
+  "features": [
+    "first_round_amount_usd",
+    "n_rounds_at_cutoff",
+    "first_round_type",
+    "category_code",
+    "state_code",
+    "region",
+    "age_at_cutoff_yrs",
+    "inv_count_n",
+    "inv_max_portfolio_n",
+    "inv_mean_portfolio_n",
+    "inv_max_diversity_n",
+    "inv_max_experience_yrs",
+    "inv_frac_no_history",
+    "inv_has_records"
+  ],
+  "train_max": 2009,
+  "test_years": [
+    2010,
+    2011
+  ],
+  "n_train": 1650,
+  "n_test": 651,
+  "pos_train": 1437,
+  "pos_test": 384,
+  "results": {
+    "logistic": {
+      "roc_auc": 0.7302541744694133,
+      "auc_ci95": [
+        0.692748327290646,
+        0.7676445360298133
+      ],
+      "avg_precision": 0.7920400896454194,
+      "ap_ci95": [
+        0.7475973789019071,
+        0.8313813194902622
+      ],
+      "capture_top10": 0.15625,
+      "base_rate": 0.5898617511520737
+    },
+    "xgboost": {
+      "roc_auc": 0.74880520443196,
+      "auc_ci95": [
+        0.7112117450195086,
+        0.7860175587453108
+      ],
+      "avg_precision": 0.788591192554241,
+      "ap_ci95": [
+        0.7439919912520347,
+        0.8308906036121799
+      ],
+      "capture_top10": 0.14583333333333334,
+      "base_rate": 0.5898617511520737
+    }
+  }
+}

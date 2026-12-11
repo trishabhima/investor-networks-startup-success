@@ -1,0 +1,13 @@
+feature,mean_abs_shap,"spearman(value, shap)"
+money__inv_mean_portfolio_n,0.26677543,0.8061846751629445
+money__inv_count_n,0.20642655,0.9513448432942897
+money__inv_max_portfolio_n,0.18751983,0.8998719716235726
+num__age_at_cutoff_yrs,0.16270328,0.5174483981169862
+cat__category_code_web,0.13876593,0.5160200268309693
+money__cent_mean_pagerank_n,0.13519773,-0.7995840626757615
+money__inv_max_diversity_n,0.12400217,0.8394281008133134
+money__first_round_amount_usd,0.12273548,0.05477691079986063
+cat__region_SF Bay,0.11481559,0.7635153827354391
+num__missingindicator_age_at_cutoff_yrs,0.11160612,0.6350918051033284
+money__cent_max_pagerank_n,0.08355801,-0.5051586635364863
+money__cent_max_core_n,0.07257655,0.5304070691812289

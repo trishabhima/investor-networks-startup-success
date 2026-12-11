@@ -1,0 +1,61 @@
+{
+  "name": "model1_inv_subset",
+  "features": [
+    "first_round_amount_usd",
+    "n_rounds_at_cutoff",
+    "first_round_type",
+    "category_code",
+    "state_code",
+    "region",
+    "age_at_cutoff_yrs"
+  ],
+  "n_train": 1425,
+  "n_test": 408,
+  "train_success_rate": 0.8947368421052632,
+  "test_success_rate": 0.6740196078431373,
+  "results": {
+    "majority_baseline": {
+      "roc_auc": 0.5,
+      "macro_f1": 0.40263543191800877,
+      "f1_success": 0.8052708638360175,
+      "f1_failure": 0.0,
+      "threshold": null
+    },
+    "logistic": {
+      "roc_auc": 0.6721804511278195,
+      "macro_f1": 0.6246327348271257,
+      "f1_success": 0.78839590443686,
+      "f1_failure": 0.4608695652173913,
+      "threshold": 0.84,
+      "train_oof_roc_auc": 0.6319869281045752,
+      "ci95": {
+        "roc_auc": [
+          0.6164336019299157,
+          0.7274301897470102
+        ],
+        "macro_f1": [
+          0.5730817780862884,
+          0.673510914762256
+        ]
+      }
+    },
+    "xgboost": {
+      "roc_auc": 0.6587833219412167,
+      "macro_f1": 0.5653660349312524,
+      "f1_success": 0.7922705314009661,
+      "f1_failure": 0.3384615384615385,
+      "threshold": 0.7899999999999999,
+      "train_oof_roc_auc": 0.5978065359477124,
+      "ci95": {
+        "roc_auc": [
+          0.6022739611988106,
+          0.7130555255190311
+        ],
+        "macro_f1": [
+          0.5097789207002097,
+          0.6144003595057993
+        ]
+      }
+    }
+  }
+}

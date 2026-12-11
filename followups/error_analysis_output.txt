@@ -1,0 +1,87 @@
+N=2905 pos=227 top10 size=291  caught=67 (29.5%) missed=160
+
+-- positives CAUGHT (in top 10%): n=67
+ has investor records: 100% | median inv_count 4 | median first round $1.20M | median age 1.0 | median P(xgb) 0.226
+
+-- positives MISSED: n=160
+ has investor records: 72% | median inv_count 1 | median first round $3.00M | median age 2.1 | median P(xgb) 0.059
+
+-- FALSE ALARMS in top 10%: n=224
+ has investor records: 99% | median inv_count 2 | median first round $2.00M | median age 1.0 | median P(xgb) 0.214
+
+recall in top10 by has-records:
+  records=0: positives=45 caught=0%  (all companies in group: 1163, pos rate 3.9%)
+  records=1: positives=182 caught=37%  (all companies in group: 1742, pos rate 10.4%)
+
+by test year:
+  2009: n=1367 pos=102 rate=7.5% AUC=0.707 caught=26%
+  2010: n=1538 pos=125 rate=8.1% AUC=0.673 caught=32%
+
+by industry (n>=60): n, pos, rate, AUC(M3 xgb), AUC(M1 xgb), caught in top10
+  software       n= 396 pos= 32 rate= 8.1% AUC=0.710  M1AUC=0.680 caught=22%
+  biotech        n= 313 pos= 19 rate= 6.1% AUC=0.632  M1AUC=0.651 caught=11%
+  web            n= 286 pos= 45 rate=15.7% AUC=0.663  M1AUC=0.631 caught=44%
+  enterprise     n= 224 pos= 23 rate=10.3% AUC=0.656  M1AUC=0.628 caught=17%
+  mobile         n= 163 pos= 12 rate= 7.4% AUC=0.586  M1AUC=0.597 caught=50%
+  advertising    n= 161 pos= 15 rate= 9.3% AUC=0.599  M1AUC=0.676 caught=27%
+  games_video    n= 130 pos= 11 rate= 8.5% AUC=0.535  M1AUC=0.396 caught=18%
+
+by first round type (n>=60):
+  angel        n= 862 pos= 73 rate=8.5% AUC=0.762 caught=49%
+  other        n= 177 pos= 12 rate=6.8% AUC=0.532 caught=8%
+  series-a     n= 659 pos= 61 rate=9.3% AUC=0.665 caught=25%
+  series-b     n= 162 pos= 11 rate=6.8% AUC=0.585 caught=18%
+  series-c+    n= 136 pos= 15 rate=11.0% AUC=0.528 caught=20%
+  venture      n= 901 pos= 55 rate=6.1% AUC=0.679 caught=18%
+
+by state group:
+  CA     n=1090 pos=117 rate=10.7% AUC=0.710 caught=41%
+  NY/MA  n= 580 pos= 50 rate=8.6% AUC=0.591 caught=18%
+  other  n=1235 pos= 60 rate=4.9% AUC=0.677 caught=17%
+
+by company age at first funding:
+  0.5-2y   n= 625 pos= 59 rate=9.4% AUC=0.755 caught=39%
+  2-5y     n= 586 pos= 45 rate=7.7% AUC=0.585 caught=11%
+  <0.5y    n= 705 pos= 42 rate=6.0% AUC=0.720 caught=38%
+  >5y      n= 524 pos= 41 rate=7.8% AUC=0.596 caught=17%
+  unknown  n= 465 pos= 40 rate=8.6% AUC=0.765 caught=40%
+
+by number of investors at first funding:
+  1     n= 863 pos= 66 rate=7.6% AUC=0.627 caught=23%
+  2-3   n= 550 pos= 65 rate=11.8% AUC=0.592 caught=28%
+  4+    n= 329 pos= 51 rate=15.5% AUC=0.717 caught=67%
+  none  n=1163 pos= 45 rate=3.9% AUC=0.573 caught=0%
+
+calibration by score decile (0=lowest): mean predicted vs actual rate
+  0: pred=0.015 actual=0.034
+  1: pred=0.021 actual=0.031
+  2: pred=0.027 actual=0.027
+  3: pred=0.033 actual=0.041
+  4: pred=0.040 actual=0.055
+  5: pred=0.051 actual=0.079
+  6: pred=0.065 actual=0.110
+  7: pred=0.088 actual=0.065
+  8: pred=0.126 actual=0.107
+  9: pred=0.235 actual=0.230
+
+Top-scored false alarms:
+                       permalink category_code  inv_count_n  p_xgboost
+                 /company/reltel      software          6.0   0.496065
+         /company/schematic-labs   games_video          8.0   0.494408
+             /company/profitably           web          5.0   0.468575
+             /company/howaboutwe           web          7.0   0.447225
+/company/extension-entertainment           web          4.0   0.431157
+              /company/marginize           web          1.0   0.396953
+               /company/crocodoc      software          6.0   0.371791
+                   /company/opzi   games_video          1.0   0.368850
+
+Lowest-scored acquired:
+                    permalink category_code  inv_count_n  inv_has_records  p_xgboost
+             /company/savored   hospitality          0.0                0   0.012761
+   /company/spire-corporation     cleantech          0.0                0   0.012886
+       /company/groundedpower     cleantech          0.0                0   0.013418
+               /company/cadio      software          0.0                0   0.013905
+     /company/prochon-biotech       biotech          0.0                0   0.014759
+            /company/impactrx       biotech          0.0                0   0.014991
+              /company/tappin    enterprise          0.0                0   0.016774
+/company/screamin-daily-deals           web          0.0                0   0.016987
