@@ -2,7 +2,7 @@
 # Reproduce every result from the four raw Crunchbase CSVs.
 # Usage:  bash run_all.sh [RAW_DIR]     (RAW_DIR holds crunchbase-{companies,investments,rounds,acquisitions}.csv;
 #                                        default: data/raw)
-# Writes: data/processed/*.csv and results/*  (existing files are overwritten)
+# Writes: data/processed/*.csv, results/* and figures/*.png  (existing files are overwritten)
 set -euo pipefail
 cd "$(dirname "$0")"
 RAW="${1:-data/raw}"
@@ -29,4 +29,5 @@ step "07 labels (asserts 8,062 / 641 and train/test counts)"; python src/07_buil
 step "08 all designs and models (run_final.sh)"; bash run_final.sh
 step "09 paired contrasts";          python src/09_paired_contrasts.py
 step "10 SHAP and lift";             python src/10_shap_lift.py
+step "12 figures";                   python src/12_make_figures.py
 step "DONE"

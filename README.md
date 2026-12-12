@@ -27,6 +27,7 @@ counts (8,062 companies, 641 positives; train 5,157 / 414; test 2,905 / 227) and
 | 08 | `run_final.sh` -> `src/08_eval_design.py` | `results/<design>__<model>_metrics.json` and `_test_predictions.csv` |
 | 09 | `src/09_paired_contrasts.py` | `results/paired_contrasts.csv`: paired bootstrap differences with 95% intervals |
 | 10 | `src/10_shap_lift.py` | `results/shap_*.csv`, `results/lift_curves_h3.csv` |
+| 12 | `src/12_make_figures.py` | `figures/*.png`: the paper's figures |
 | check | `src/11_check_reproduction.py` | compares two runs file by file |
 
 Other scripts: `src/03_train_eval.py` holds the learners and hyperparameters (imported by step 08);

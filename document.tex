@@ -2,363 +2,377 @@
 
 % use the oxycomps style file
 \usepackage{oxycomps}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 
 % usage: \fixme[comments describing issue]{text to be fixed}
-% define \fixme as not doing anything special
-\newcommand{\fixme}[2][]{#2}
-% overwrite it so it shows up as red
-\renewcommand{\fixme}[2][]{\textcolor{red}{#2}}
-% overwrite it again so related text shows as footnotes
-%\renewcommand{\fixme}[2][]{\textcolor{red}{#2\footnote{#1}}}
+% shows unfinished text in red; search for "fixme" before submitting
+\newcommand{\fixme}[2][]{\textcolor{red}{#2}}
 
 % read references.bib for the bibtex data
 \bibliography{references}
 
 % include metadata in the generated pdf file
 \pdfinfo{
-    /Title (The Occidental Computer Science Comprehensive Project: Goals, Timeline, Format, and Advice)
-    /Author (Justin Li)
+    /Title (Does an Investor's Network Position Predict Startup Success?)
+    /Author (Trisha Bhima)
 }
 
 % set the title and author information
-\title{The Occidental Computer Science Comprehensive Project: \\ Goals, Timeline, Format, and Advice}
-\author{Justin Li}
+\title{Does an Investor's Network Position Predict Startup Success? \\ A Temporal Ablation on Crunchbase Data}
+\author{Trisha Bhima}
 \affiliation{Occidental College}
-\email{justinnhli@oxy.edu}
 
 \begin{document}
 
 \maketitle
 
-\section{Introduction}
+\section{Introduction and Problem Context}
 
-This document serves describes the Oxy CS Comps process.
-The first section describes the timeline of comps, as well as the main requirements of a comps project.
-Since one of the main deliverable is a final paper, there is then an interlude on {\LaTeX}, which you will use to write the paper.
-This document then goes into the sections of that final paper and what is expected of it.
-We conclude with some miscellaneous tips for successfully completing comps.
+Venture capital is one of the most consequential and least transparent allocation mechanisms in the modern economy. The decisions about which startups receive funding have a huge impact on the trajectory of entire industries, which founders get access capital, and which firms end up with the most power and influence. That power is increasingly concentrated. The OECD reports that AI firms accounted for 61\% of global venture capital investment in 2025, or \$258.7 billion out of \$427.1 billion, which is more than double their 30\% share in 2022 \cite{OECD2026}. With so much capital being allocated by so few decisions, it's vital to know what information those decisions are based on. 
 
-\section{Computer Science Comps}
+Part of that information is relational. Investors draw on proprietary networks, on the patterns of intuition they've built from experience, and increasingly on the output of computational tools. These resources are unavailable to most entrepreneurs and outside observers. Research on venture capital syndication suggests that an investor's position in the network of co-investments is in itself valuable, with better networked firms achieving better outcomes \cite{Hochberg2007}. If that is true, then a startup's prospects may be determined not only on the startup itself, but on where its investors sit in the network.
 
-Occidental's ``Comprehensive Requirement'' is a graduation requirement that serves two goals: ``to provide an opportunity for senior students to synthesize the essential[s] [...] of their academic field'', and ``to provide an opportunity for students to demonstrate competence in their field'' \cite{OccidentalComps}.
-For computer science, the breadth of the field means that comps leans heavily towards the second goal: most CS comps are large coding projects that showcase what a student has learned in their four years at Oxy.
-In that sense, a CS comps project is more like a Studio Arts comps project: you could draw from multiple subfields or focus on just one, but the essence is to take on a complex project of your choice while situating it within the methods of CS.
+This project asks whether an investor's position in the venture capital funding network is predictive of startup success beyond what is already known about the startup's history and the investor's track record. Using the 2013 Crunchbase export, it predicts whether a startup is acquired within three years of its first funding round. It tests four models in sequence, with each adding one group of information: facts about the startup, whether any investor is listed, the investors' track records, and finally the investors' positions in the co-investment network. Each model is trained using logistic regression and gradient-boosted trees, and the models are evaluated on the same held out companies using paired bootstrap intervals. All features use only information available at the company's first funding date and the test companies are all later in time than the training companies. The finding is that investor information provides a substantial advantage in improving prediction, but network position adds very little beyond investor history. The largest observed gain from network position is small.
 
-\subsection{Timeline}
+The problem is difficult for three reasons. First, successful startups are rare. The model must find about 8\% of companies in a large and noisy set. In addition, the outcome unfolds over many years, so carelessly labeling the companies results in recent companies having less time to succeed than the older ones. Third, a model that appears to perform well can do so by using information that was not available at the time of the decision which makes the careful construction of the data as important as the choice of model. This project combines applied machine learning, network analysis, and the study of financial markets, and raises questions about equity in access to capital. The following sections describe the technical background, review prior work, present the methods and evaluation metrics, report and discuss the results, and address the ethical dimensions of the work. Appendices describe how to reproduce the results and how the code is structured.
 
-Since comps is a significant undertaking, the CS major curriculum has two courses to support comps projects.
-Most students will take CS Junior Seminar in the spring of their junior year, then take CS Senior Seminar in the fall of their senior year.
-One of the main goals of Junior Seminar is to prepare students for their comps project, including selecting a topic, exploring the literature, and writing a detailed proposal of what they will do.
-The entirety of Senior Seminar is dedicated to students completing their comps; however, it is necessary to separate the Senior Seminar course from the comps graduation requirement.
-Senior Seminar is a required course for the CS major, and it concludes at the end of the fall semester with a grade.
-Comps, on the other hand, is an Oxy graduation requirement, and concludes at the end of the senior year with either ``fail'', ``pass'', or ``pass with distinction'' \cite{OccidentalComps}.
-While the sole purpose of Senior Seminar is to support students working on comps, it is possible for a student to complete the \textit{course} without completing the \textit{graduation requirement}.
-This could occur, for example, if the student ran out of time to finish the project, but submitted all the assignments for Senior Seminar.
-In that case, the student will continue working in the spring senior semester to complete their comps, until they have a ``pass'' or ``pass with distinction'' result.
-A summary of this timeline can be found in Table \ref{tbl:timeline}.
+\section{Technical Background}
 
-\begin{table}
-    \footnotesize
-    \begin{tabular}{r|cl}
-        \textbf{Semester}       &  \textbf{Course}  &  \textbf{Deliverable(s)}          \\
-        \hline \\
-        \textbf{Junior Spring}  &  COMP 390         &  Comps proposal; Tutorial report  \\
-        \textbf{Summer}         &  -                &  Additional research              \\
-        \textbf{Senior Fall}    &  COMP 490         &  Comps final paper; Code repo     \\
-        \textbf{Senior Spring}  &  -                &  Revisions; Honors                \\
-    \end{tabular}
-    \caption{Timeline summary for comps.}
-    \label{tbl:timeline}
-\end{table}
+This project uses supervised machine learning, network analysis, and evaluation methodology for imbalanced classification. This section defines the concepts needed to follow the rest of the paper for a reader with a computer science background but no machine learning experience.
 
-\subsection{Deliverables}
+\subsection{Supervised Learning and Binary Classification}
 
-The two main deliverables for CS comps is the code from the project, submitted together with its documentation as a GitHub link, and a paper about the project.
-While the code component is straightforward and uncontroversial, some students may chafe against the idea of a paper.
-Contrary to popular believe, the job of a software engineer does not only involve writing code.
-It also requires a large amount of written communication, such as tickets for bugs reports, proposals for new features and why it will improve the product, comments on why a class is necessary or how a function works, and documentation of the system architecture.
-As software engineers rise from junior to senior positions, these responsibilities only increase.
-It is often lamented that not enough engineers know how to write \cite{Mei2018WhyDevelopersShould,Alton2020WhyEveryDeveloper}, which is why Google has created courses on technical writing \cite{GoogleTechnicalWriting}, and ``soft skills'' are routinely touted as necessary for software developers \cite{Indeed202111ImportantSoft}.
+Supervised machine learning is a class of algorithms that learn a mapping from input features to output labels by learning from a set of labeled training data \cite{Bishop2006}. This project frames the problem of startup outcome prediction as a binary classification problem. Given a set of features describing a startup, the model estimates the probability that the startup is acquired (1) or not (0). Formally, a classifier learns a function $f : X \rightarrow [0, 1]$, where $X$ is the feature space, by minimizing a loss function over a set of labeled examples $(x_i, y_i)$, where $x_i$ is a feature vector and $y_i$ is the true label. Both models in this project minimize the log loss,
+\begin{equation}
+    L = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \log p_i + (1 - y_i) \log (1 - p_i) \right],
+\end{equation}
+where $p_i$ is the predicted probability for example $i$. This loss penalizes confident wrong predictions very heavily.
 
-\begin{comment}
-    Why a paper?
-    Goals for the paper
-\end{comment}
+Logistic regression models the probability of a positive outcome as
+\begin{equation}
+    P(y = 1 \mid x) = \frac{1}{1 + e^{-(w \cdot x + b)}},
+\end{equation}
+where $w$ is a learned weight vector and $b$ is a bias term. Because it is linear in its features, its behavior is straightforward and hence it is well-suited for controlled comparisons, where any differences in performance can be attributed to the input features rather than model complexity \cite{Bishop2006}. Gradient-boosted decision trees, implemented in XGBoost \cite{Chen2016}, build a sequence of small decision trees, with each one trained to correct the errors of the trees that came before it, and then sum their outputs. They can capture nonlinear effects and interactions between features. For example, an investor count might be more important for young companies, which a linear model may miss. Using both learners ensures that a finding does not depend on a particular method.
 
-Given these goals, the final paper should be written for an advanced CS undergraduate: someone who has finished Math Foundations, Data Structures, and Computer Organization, but may not have taken the appropriate upper-level courses.
-The paper does not need to explain everything, but should provide enough relevant details so the average reader can understand your results; a walkthrough of the sections of the paper can be found in Section \ref{sec:paper}.
-The paper will be written in LaTeX, to make all final papers uniform in style and to allow for psuedocode and mathematical equations; a template will be provided and required.
-To ensure there is sufficient context and detail, the paper should be about six to ten full pages in length (excluding figures, tables, code, and references).
-The target audience for the paper is other computer science majors in their final year of college, but who may not have taken the same electives that you have.
-That is, you should assume that they have working knowledge of data structures, discrete math, and computer systems, but not necessarily any knowledge of artificial intelligence, machine learning, databases, or other more advanced topics.
+\subsection{Temporal Splits and Leakage}
 
-The other major deliverable is the code, which should be made available on a public GitHub repository.
-Accompanying the code should be two pieces of documentation, both included in a \texttt{README.md}.
-First, there should be instructions for how to run the code, which should including how to find and install necessary software and packages, how to find and download relevant datasets, and what other requirements (hardware, spatial needs for VR, etc.) are needed.
-This should be written for an audience who is interested in reproducing your work and verifying your results.
-Second, there should be a brief overview of how the code is organized, including the major components that exist and the content and format of the data that is passed between them.
-This should be written for someone who is interested in extending your project --- say, by tweaking the parameters, or adding new functionality, or applying it to a new context.
+A predictive model is only of any use if it works on companies it has not seen and for forecasting, it must work on companies that come later in time. A temporal split trains on earlier companies and tests on later ones. Leakage (also known as look-ahead bias) occurs when the model uses information that would not have been available at the time of the prediction and it produces overly optimistic results that would fail in practice. \.Zbikowski and Antosiuk \cite{Zbikowski2021} demonstrate that this is a problem in many of the earlier studies that use Crunchbase. To avoid leakage, it is necessary that every feature is computed using only information that is on or before the date of prediction, which in this project is a company's first funding date.
 
-More details about both deliverables will be provided in the Junior and Seminar Seminars.
+\subsection{Class Imbalance and Evaluation Metrics}
 
-\begin{comment}
-    something about non-code projects?
-\end{comment}
+Class imbalance means that one of the outcomes is much rarer than the other. Here about 8\% of companies are acquired within three years, so accuracy on its own is misleading as a classifier that simply always predicts the majority class would achieve a high accuracy rate but provide no useful discrimination. The receiver operating characteristic (ROC) curve plots the true positive rate against the false positive rate across all possible classification thresholds, and the area under it (ROC-AUC) is a measure of how well the model separates the two classes irrespective of the threshold \cite{Davis2006}. Precision is the fraction of the companies that are selected which are in fact positive, and average precision is a summary of the precision across all thresholds which is more informative when positives are rare. Section \ref{sec:metrics} defines the metrics used in this project more closely.
 
-\subsection{Selecting a Comps Project}
+\subsection{Bootstrap Confidence Intervals}
 
-For many students, selecting a topics for comps is a major source of stress.
-While this is an important decision, it is also one for which you will receive a lot of support.
-Choosing a topic, together with ensuring that you have the relevant background and experience for the project, is a major component of Junior Seminar.
-There have also been students who change their project during Senior Seminar, and still finished their comps within the semester; although this is not recommended, this delayed timeline shows how much leeway there is for exploration and backpedaling.
+The bootstrap estimates the uncertainty of a statistic by resampling the data with replacement many times and recomputing the statistic on each of the resamples \cite{Efron1979}. The spread of the resampled values gives an approximation to how much the statistic would vary if a different sample was drawn from the same population. When two models are compared on the same resampled companies, the bootstrap gives an interval for the \textit{difference} in their performance, which is narrower than the intervals for either model alone because the noise common to both cancels out.
 
-As a rough guide, comps projects should be equivalent to the work of an upper-level CS elective, and should either dive deeply but narrowly into a subfield of CS, or reach broadly across subfields or across disciplines without being too shallow.
-The only constraint on the topic is that CS+Math and CS+X students must select a project that fits within their theme, and should check with their academic advisor to make sure this is the case.
-Although double majors could do both comps on the same topic, they must have aspects that are unique to each major.
-For example, a cognitive science and computer science double major could do both projects around biologically plausible neural networks, but the cognitive science project might be about comparing its activity to real brains, while the CS project might instead focus on its algorithmic performance.
-We will spend more time on this in class, but you might consider the following prompts in brainstorming your project:
+\subsection{Networks and Centrality}
 
-\begin{itemize}
-    \item What topics were you most interested in from your classes? What area of CS would you like to dive deeper into?
-    \item Alternately, what topic were you unable to take a class in (either due to full enrollments, or because Oxy doesn't offer it)?
-    \item What interdisciplinary topics or CS-adjacent topics would you like to explore?
-    \item What projects might be a good showcase of your abilities to potential employers in your desired field?
-\end{itemize}
+A network, or graph, is a collection of nodes connected by edges. In this project the nodes are investors, and two investors are connected if they have invested in the same company. Centrality measures are used to describe how important a node is within the network. Degree is the number of distinct nodes that a node is connected to. PageRank \cite{Brin1998} is a measure of how well connected a node is to other well-connected node. In an undirected network, the PageRank of node $i$ is
+\begin{equation}
+    \mathrm{PR}(i) = \frac{1 - d}{N} + d \sum_{j \in \mathcal{N}(i)} \frac{\mathrm{PR}(j)}{\deg(j)},
+\end{equation}
+where $N$ is the number of nodes, $\mathcal{N}(i)$ is the set of neighbors of $i$, and $d$ is a damping factor. The k-core number of a node is the largest $k$ such that the node is part of a subgraph in which every node has at least $k$ connections, so it indicates how deeply the node is connected in a densely connected group. Closeness is the inverse of the average shortest path distance of a node to all other nodes. Betweenness is the number of shortest paths between other pairs of nodes that pass through it.
 
-A list of past comps projects can be found online.\footnote{\url{https://www.oxy.edu/academics/areas-study/computer-science/past-senior-comps-projects}}
+\subsection{Interpreting Models with SHAP}
 
-\section{Interlude: Using \LaTeX}
+Complex models are difficult to interpret directly. SHAP (SHapley Additive exPlanations) \cite{Lundberg2017} assigns a contribution to each feature for a given prediction based on Shapley values from cooperative game theory, such that the contributions sum to the difference between the prediction and the model's average output. The average of the absolute contributions across many predictions indicates how much the model relies on a specific feature rather than a measure of the predictive value of that feature beyond the others.
 
-LaTeX (pronounced \textit{lah-teck} or \textit{lay-teck}), often stylized as {\LaTeX} and written as latex, is a document markup language and typesetting system.
-Building on the {\TeX} language created by Donald Knuth in 1978, LaTeX provides additional commands for common document needs such as sections, figures, and bibliographies.
-LaTeX is widely used in academia, especially in mathematical fields, due to how easy it is to write mathematical equations and its automatic management of references.
-Since it is a markup language, LaTeX source files are written in plain text, which also makes it compatible with version control systems like git.
+\subsection{Tools}
 
-The most primitive syntax of LaTeX is the \textit{macro} or \textit{command}, which is always written with a backslash followed by the name of the command.
-The {\LaTeX} glyph, for example, can be created with the command \texttt{\textbackslash LaTeX}.
-Some commands take parameters, which are denoted in braces (e.g., \texttt{\textbackslash usepackage\{biblatex\}} will import the \texttt{biblatex} package), with some commands additionally accepting options in square brackets (e.g., \texttt{\textbackslash usepackage[style=numeric]\{biblatex\}}).
-The \texttt{\textbackslash begin} and \texttt{\textbackslash end} commands are special, as they indicate the start and end of an \textit{environment}.
-The content of a LaTeX document, for example, is surrounded by \texttt{\textbackslash begin\{document\}} and \texttt{\textbackslash end\{document\}}, indicating the text that should appear in the document.
+The analysis was implemented using Python, pandas and NumPy for data handling, scikit-learn for the preprocessing and logistic regression, XGBoost for gradient-boosted trees, and NetworkX and SciPy for the network computations. Exact package versions are listed in Appendix A.
 
-\begin{figure}
+\section{Prior Work}
+
+This project draws on three bodies of literature: research on venture capital networks and investment performance, machine learning for the prediction of startup outcomes, and network position as a predictive signal. 
+
+\subsection{Venture Capital Networks and Performance}
+
+The most direct precedent for the question of whether an investor's network position matters is the work of Hochberg, Ljungqvist, and Lu \cite{Hochberg2007}. They construct networks from the co-investment relationships that form when venture capital firms syndicate, or co-invest in, portfolio companies and they measure each firm's position using several centrality measures (degree, eigenvector centrality, and betweenness) over the five years prior to a fund's vintage year. Using data on funds raised between 1980 and 1999, they find that more well-connected firms have higher exit rates, defined as the proportion of portfolio companies that exit through an IPO or a sale, and that the portfolio companies of more well-connected firms are more likely to survive to a later funding round or to exit. Critically, this network effect remains even after they have controlled for firm experience and past performance. The co-investment network in this project is built on the same syndication logic, and the five-year window and betweenness are used as robustness checks. The question differs, however. Hochberg et al. estimate the relationship between a firm's network position and the subsequent performance of its funds, with controls. This project asks whether network position improves the out-of-sample prediction of an individual startup's outcome once the model already knows who the investors are and what they have done.
+
+\subsection{Predicting Startup Outcomes}
+
+Several studies have looked at predicting startup success from Crunchbase and the like. \.Zbikowski and Antosiuk \cite{Zbikowski2021} train logistic regression, a support vector machine, and gradient boosting on 213,171 Crunchbase companies and find that gradient boosting is the best performing. They point out that many earlier studies are flawed in that they suffer from look-ahead bias and to avoid it, they don't use any of the investment data in their model at all. They restrict their predictors to geography, industry, and founder attributes which were all known at the time of the company's inception. This project takes the other route for investor information. It uses that information, but only as it was at the time of the company's first funding date.
+
+Hunter, Saini, and Zaman \cite{Hunter2017} also use Crunchbase. They model a company's progress through funding rounds through a first-passage-time model whose parameters depend on sector, founder, and initial-investor features. They build up a network of investors and companies and compute each company's features at the time of its first funding round. Their investor features are the number of prior companies that share an investor with the company and the highest share of an initial investor's earlier portfolio that had been acquired or had an IPO. They account for the shorter observation window for the more recent companies by looking at how many of the companies in the portfolios they select later go on to exit. They also report that acquisitions typically take about three years from founding while IPOs take about six, and that the proportion of companies that are acquired falls for later cohorts most likely due to the fact that those companies have had less time to exit. Together, these findings support three design choices in this project. Features are computed only from information available at the first funding date, an observation window is fixed to address the unequal observation time, and IPO companies are excluded from the three-year acquisition label.
+
+\subsection{Network Position as a Predictor}
+
+Bonaventura et al. \cite{Bonaventura2020} use network position as a direct predictor, also with Crunchbase data. Their network has startups as the nodes, and two companies are linked if they share a person, whether that be a founder, employee, advisor, investor, or board member. They rank the companies each month on the basis of their closeness centrality and find that this ranking is predictive of a positive outcome, defined as taking over another firm, being acquired, or an IPO within seven years. The graph in this project is different in that it links investors by the companies shared across their portfolios rather than companies by shared people. It is also evaluated differently. A model which incorporates network features is compared to an otherwise identical model which does not have them, on the same held-out companies. The value added by the network features is thus the object of measurement rather than just their correlation with success.
+
+\subsection{Positioning This Project}
+
+Taken together, the prior work suggests that network position should matter. This project looks at whether it adds any predictive power beyond the information that is easier to collect, namely the startup's own facts and track records if the individual investors. It does so in a point-in-time design, with a control for the fact that investor data might not exist at all, uses paired comparisons of the models on the same test companies, and employs a pre-specified reading rule which reports the largest gain not ruled out. The finding that network position adds very little beyond investor history in this data is a very different kind of claim from the effects reported in the earlier work, and Section \ref{sec:results} describes why the two do not necessarily conflict.
+
+\section{Methods}
+
+The project is a supervised binary classification pipeline which attempts to predict whether a startup will be acquired shortly after its first funding. The aim is not to build the most accurate predictor but to isolate the contribution of each additional group of information so that every decision below is made in service of a controlled comparison between models.
+
+\subsection{Data}
+
+The data source is the 2013 Crunchbase export, which consists of four tables: companies, investments (one row per investor and funding round), rounds, and acquisitions. Appendix A describes how every result can be rebuilt from the raw dataset. The export has three main limitations that shape the design. First, Crunchbase is user-edited, so well-known companies and investors are more likely to be in the dataset and some records have been added in post. Secondly, each company has only a final status (operating, acquired, IPO, or closed), with an acquisition date but no closure or IPO date. Third, the data ends in October 2013.
+
+\subsection{Outcome and Company Set}
+
+The outcome is whether a company is acquired within three years of its first funding round. All other companies are treated as a negative. A company first funded in 2005 had eight years in which it could potentially be acquired before the data ended, while a company first funded in 2010  had three. Of the companies first funded between 2000 and 2005, only 21\% of the eventual acquisitions took place in the first three year which again suggested that the recent cohorts were simply not able to achieve an exit because there was not enough time. The share of successes under the old label fell from 94\% to 56\% across cohorts for this reason. The fixed three-year window gave every company the same time to succeed, and its positive rate is steady across cohorts, ranging from 7.2\% to 9.6\%. The cost of this is that the question becomes whether a company is acquired \textit{quickly}, which captures only about a fifth of eventual acquisitions. Three years was selected over four or five because it retains the most companies and the best-covered recent cohorts. 
+
+The company set consists of every company first funded on or before October 2010, so that each company has a full window. Three groups are excluded. Companies with IPO status (210 in this set) are dropped because the data contains no IPO dates, which makes it impossible to tell which ones fall in the window and would be incorrectly classified as negatives if we included them. Thirteen companies which were acquired before their first funding date were dropped because the outcome would precede the prediction time. Three companies with acquired status but no acquisition date were also dropped. The resulting set gave 8,062 companies, of which 641 (8.0\%) are positive.
+
+\subsection{Train and Test Split}
+
+The split is by time, mirroring real use, with the model trained on companies first funded in 2008 or earlier (5,157 companies, 414 positive, 8.0\%) and the test set containing companies first funded in 2009 and 2010 (2,905 companies, 227 positive, 7.8\%). The two sets have very similar positive rates. The pipeline was debugged using training years only, and the final models were run on the test years once, with no tuning afterward. A random split would allow the model to learn from companies funded after the ones it is tested on, which is not possible in practice.
+
+\subsection{Features and Models}
+
+Every feature uses only information dated on or before the company's first funding date, which is the main protection against leakage. This rule excludes fields such as total funding raised and number of rounds, which Crunchbase measured in 2013 and would carry information from after the prediction date into a model meant to predict from the first round. The models are constructed as a sequence in which each adds one group of features to the previous one so that a difference in performance can be attributed to the added group.
+
+\begin{description}
+    \item[Model 1 (startup facts).] The amount and type of the first round, the number of rounds so far, industry category, state and region, and company age at first funding.
+    \item[Control.] Model 1 plus a flag indicating whether Crunchbase lists any investor for the company.
+    \item[Model 2 (investor history).] The control plus, for the company's investors at first funding: how many there are, the largest and mean number of companies they had backed before, the largest number of distinct industries they had backed, their longest track record in years, and the share with no earlier investments. History is computed only from each investor's deals dated strictly before the company's first funding.
+    \item[Model 3 (network position).] Model 2 plus the position of the company's investors in the investor network.
+\end{description}
+
+The control is necessary because Crunchbase lists investors for only some companies, and coverage falls from 94\% for 2005 cohorts down to 58\% for 2010 cohorts. Having an investor listed is partly a data artifact and partly a signal in itself, so without the control an improvement from Model 1 to Model 2 could reflect just that flag.
+
+The investor network connects two investors when they backed the same company, with the tie dated at the point when the later of the two had first invested in it. The network is rebuilt at the start of every quarter using only ties dated strictly before that quarter, and each company uses the latest snapshot that is not after its first funding date, so its own round and everything later never enters the graph. For each investor, the project computes the degree, PageRank, and k-core number. A company's network features are the largest and the mean of these values across its investors. The primary version ignores how many companies two investors share, and a secondary version weighted the number of shared companies as a check. Two further checks include using a trailing five-year window of ties in place of all history and an added sampled closeness and betweenness. Both of these are estimated from random samples of nodes (300 for closeness, 200 for betweenness) on yearly snapshots instead of being computed exactly. 
+
+\begin{figure}[t]
     \centering
-    \includegraphics[width=.95\linewidth]{recursion.png}
-    \caption{
-        The current page of this paper, as an image.
-    }
-    \label{fig:first-page}
+    \includegraphics[width=\columnwidth]{figures/fig_network.png}
+    \caption{A sample of the investor co-investment network on 1 January 2010. Each dot is an investor, linked to investors who backed the same company. Dot size shows PageRank, and color shows k-core number. The sample contains the twelve highest-PageRank investors, a random selection of their co-investors, and some investors with only one or two ties, which appear around the edge.}
+    \label{fig:network}
 \end{figure}
 
-Beyond the basic syntax, much of learning LaTeX is learning the different commands and environments that exist.
-For example, text can be made \textbf{bold} with \texttt{\textbackslash textbf}, \textit{italic} with \texttt{\textbackslash textit}, and \texttt{monospaced} with \texttt{\textbackslash texttt} (the \texttt{tt} stands for for ``teletype'').
-Single dollar signs denote inline equations, so \texttt{\$E = mc\textasciicircum 2\$} will be rendered as $E = mc^2$.
-Double dollar signs will render the equation in display mode, which we can see with the quadratic formula:
+Each model is trained with two learners so that no result is reflective of differences between the methods. Logistic regression provides a transparent linear baseline and gradient-boosted trees (XGBoost) captures nonlinear effects and interactions between the features, with both minimizing log loss. The money and count variables are log-transformed, with missing values are filled with the median and flagged, standardized numeric features for logistic regression, and with rare categories grouped. The hyperparameters were fixed in advance and not tuned. Specifically, logistic regression used an L2 penalty with strength $C = 0.5$, and XGBoost used 300 trees with a depth of 3, a learning rate of 0.05, row and column subsampling of 0.8, a minimum child weight of 5, and L2 regularization of 5. The goal is to have a fair comparison between the feature sets and not the best possible score, which is why any kind of tuning on a test set of this size would risk overfitting.
 
-$$\frac{{-b \pm \sqrt {b^2 - 4ac} }}{{2a}}$$
+\subsection{Robustness Checks}
 
-There are also a handful of common environments:
+A list of checks was finalized before any test results were examined and interpreted. These included a five-year horizon (companies first funded by October 2008, trained through 2006 and tested on 2007 and 2008), a label for raising a follow-on round within 24 months, the original acquired-or-IPO versus closed label under two different cutoff years, a subset of companies that have investor records, and the three network variants described above.
 
-\begin{itemize}
-    \item \texttt{itemize} for bulletpoint lists
-    \item \texttt{enumerate} for numbered lists
-    \item \texttt{figure} for figures (see Figure \ref{fig:first-page})
-    \item \texttt{table} and \texttt{tabular} for tables (see Table \ref{tbl:timeline})
-    \item \texttt{lstlisting} for code listings (see Listing \ref{lst:python-hello-world})
-\end{itemize}
+\section{Evaluation Metrics}
+\label{sec:metrics}
 
-\begin{lstlisting}[
-    language=Python,
-    caption={Hello, World! in Python},
-    label={lst:python-hello-world},
-    float
-]
-def hello():
-    print('hello, world!')
-\end{lstlisting}
+The central question is whether each added group of features improves how well a model ranks companies, so the primary metrics measure ranking quality rather than depending on a probability cutoff.
 
-This covers the most frequently used commands, but as you might have already inferred, LaTeX is a vast and deep system, and can easily be overwhelming.
-We recommended reading through the \citetitle{Overleaf2021LearnLaTeXIn} tutorial \cite{Overleaf2021LearnLaTeXIn} and using the \citetitle{WikiBook2022LaTeX} \cite{WikiBook2022LaTeX} as reference.
-Beyond that, you should examine and play with the source of this document to gain working proficiency with LaTeX.
+ROC-AUC is the probability that a randomly chosen acquired company receives a higher score than a randomly chosen company that was not acquired. It equals 0.5 for random scores and 1.0 for a perfect ranking, and it does not change with the base rate of 8\%, which makes it the headline metric used in this project. Average precision summarizes the precision of the ranking as more companies are selected, and it is more sensitive than AUC to the top of the list; a random ranking scores approximately the base rate, 0.078 here. The top-10\% capture is the share of all acquired companies found among the highest-scoring 10\% of companies:
+\begin{equation}
+    \text{capture} = \frac{\text{acquired companies among the top } k}{\text{all acquired companies}}, \qquad k = \lceil 0.10\,n \rceil .
+\end{equation}
+In the test set $k = 291$, and a randomly ranked list of companies captures 10\%. This metric answers a practical question for the venture capital space: if an investor could examine only a tenth of the companies closely, how many of the eventual acquisitions would fall in that tenth?
 
-One final note on writing in LaTeX.
-Since LaTeX is only a markup language, the source files must be compiled into a viewable form, most commonly into a PDF file.
-The source of this document is made up of several files, each with its own purpose:
-\begin{itemize}
-    \item \texttt{document.tex} - The main LaTeX file containing the contents of the document.
-    \item \texttt{oxycomps.sty} - A style file with settings for what the document should look like.
-    \item \texttt{references.bib} - A list of bibliography items.
-    \item Other files containing images, build instructions, etc.
-\end{itemize}
-Manual compilation of these files is somewhat esoteric, as it requires multiple uses of the \texttt{pdflatex} and \texttt{biblatex} commands.
-Instead, it is much easier to use tools such as \texttt{pdflatex} or \texttt{latexmk} (in the terminal) or Overleaf (online) for compilation.
-We have also provided a \texttt{Makefile} which will automatically update the document as necessary; the use of makefiles is beyond the scope of this document, but see \textcite{Lambert2021MakefileTutorial}.
+Accuracy and F1 were considered and not used for the main results. With 8\% positives, a model that predicts ``not acquired'' for every company is 92\% accurate while providing no useful discernment. F1 requires a cutoff, and a cutoff chosen on training data is tied to the training base rate. In an earlier design iteration, the base rate differed sharply between the training and test sets (87\% and 59\%), which made thresholded results unreliable.
 
-\begin{comment}
-No definition citations, unless the term itself is in dispute
-Separate problem background from technical background
-    Unclear if games and apps require much technical background
-    The general structure of the framework might be better suited for the Architecture Overview section
-        Eg. Flask uses decorators to associate functions with URLs
-        Eg. Unity has scripts associated with objects and specific triggers, such as walking into an area, pressing a button, etc.
-    Maybe a better name is "algorithmic background"?
-        Should explore what does and doesn't count
-            All ML counts
-            App and game frameworks do not
-        Framework vs. library?
-            I like the idea of [inversion of control](https://martinfowler.com/bliki/InversionOfControl.html), but that may be too abstract for students to understand
-        Heuristic: is understanding that system necessary to understand the results?
-            Ie. How Flask or Unity works doesn't influence whether the app/game is useful/fun/engaging
-            But how (say) linear regression works is highly relevant for why the results match/don't match the actual values
-\end{comment}
+The test set is small, with 227 positives, so a single AUC has a 95\% interval of approximately $\pm 0.037$. Differences between models are smaller than that, so models are compared on the \textit{same} test companies. The paired bootstrap resamples the test companies 2,000 times, scores both models on each resample, and records the difference in the metric. The 2.5th and 97.5th percentiles of those differences form a 95\% interval. Because both models see the same resample, much of the noise cancels, and the intervals for differences are considerably narrower (roughly $\pm 0.005$ to $\pm 0.03$ for AUC) than the intervals for single scores.
 
-\section{The Oxy CS Comps Paper}
-\label{sec:paper}
+Two comparisons were declared the main tests before the final run: Control to Model 2, which asks whether investor history helps beyond whether any investor is listed, and Model 2 to Model 3, which asks whether network position helps beyond investor history. All other comparisons are robustness checks. For Model 3, an interval that includes zero does not show that centrality has no effect, since a wide interval is also compatible with a small gain. The upper end of each interval is therefore reported as the largest gain that cannot be ruled out. This reading rule was fixed before test results were seen, and any check that produced an interval excluding zero is reported as an exception and not averaged away.
 
-This section will walk through the different sections of the comps final paper.
-Note that your specific paper may not have all these sections; for example, it is common for app design projects to combine the methods and evaluation sections, to better match the iterative design process.
-Nonetheless, your paper should have all of the \textit{content} described here.
+\section{Results and Discussion}
+\label{sec:results}
 
-\subsection{Introduction and Problem Context}
+\subsection{Main Results}
 
-This section should motivate why the project is interesting both to you and to the computer science community or the general public.
-You should also justify the difficult of the project.
-As a rough guideline, your project should be either narrow but deep in a subfield of CS, or broadly reaching across subfields without being too shallow.
-It should be comparable to the amount of work/content in an upper-level elective.
+Table \ref{tbl:main} shows test performance for the primary design, in which a company is positive if it was acquired within three years and the test companies were first funded in 2009 and 2010. Adding investor information raises AUC from 0.619 to 0.688 for logistic regression and from 0.648 to 0.690 for XGBoost, and raises the share of acquisitions found in the top 10\% of scores from 22.5\% to 29.5\% for XGBoost. Network centrality contributes almost none of this gain.
 
-\subsection{Technical Background}
+\begin{table*}[t]
+    \centering
+    \small
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Model} & \textbf{AUC, logistic} & \textbf{AUC, XGBoost} & \textbf{AP, logistic} & \textbf{AP, XGBoost} & \textbf{Top-10\% capture, XGBoost} \\
+        \midrule
+        Model 1 (startup facts)       & 0.619 & 0.648 & 0.118 & 0.140 & 22.5\% \\
+        Control (+ investor flag)     & 0.668 & 0.680 & 0.146 & 0.155 & 24.2\% \\
+        Model 2 (+ investor history)  & 0.691 & 0.686 & 0.199 & 0.192 & 27.8\% \\
+        Model 3 (+ network position)  & 0.688 & 0.690 & 0.197 & 0.186 & 29.5\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Test results for the primary design (2,905 companies, 227 acquired, base rate 7.8\%). Random scores give an AUC of 0.5, an average precision of about 0.08 and a top-10\% capture of 10\%. Each AUC has a 95\% interval of about $\pm 0.037$.}
+    \label{tbl:main}
+\end{table*}
 
-This section introduces the technical knowledge necessary to understand your project, including any terminology and algorithms.
-You should assume that the reader is a CS undergraduate like yourself, but not necessarily familiar with AI/ML/HCI/apps/video games/etc.
+Table \ref{tbl:paired} gives the paired differences that address the research question. Having any investor listed adds 0.049 AUC for logistic regression and 0.032 for XGBoost. Investor history adds a further 0.024 for logistic regression, whose interval excludes zero, but for XGBoost the interval includes zero (+0.006). Network position adds nothing measurable: the difference is $-0.003$ for logistic regression and $+0.004$ for XGBoost, and both intervals include zero. The largest gain from centrality that cannot be ruled out is +0.002 AUC for logistic regression and +0.013 for XGBoost, small relative to the 0.069 and 0.042 that all investor information adds together.
 
-\subsection{Prior Work}
+\begin{table}[t]
+    \centering
+    \footnotesize
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Change in AUC} & \textbf{Logistic} & \textbf{XGBoost} \\
+        \midrule
+        Model 1 $\to$ Control & +0.049 [+0.021, +0.075] & +0.032 [+0.006, +0.058] \\
+        Control $\to$ Model 2 & +0.024 [+0.010, +0.039] & +0.006 [$-$0.015, +0.027] \\
+        Model 2 $\to$ Model 3 & $-$0.003 [$-$0.008, +0.002] & +0.004 [$-$0.006, +0.013] \\
+        Model 1 $\to$ Model 3 & +0.069 [+0.036, +0.103] & +0.042 [+0.004, +0.080] \\
+        \bottomrule
+    \end{tabular}
+    \caption{Paired differences in test AUC with 95\% bootstrap intervals. The middle two rows are the two main comparisons.}
+    \label{tbl:paired}
+\end{table}
 
-This section describes of related and/or existing work.
-This could be scientific or scholarly, but may also be a survey of existing products/games.
-The goal of this section is to put your project in the context of what has already been done.
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig_paired.png}
+    \caption{Change in test AUC from each added block, with 95\% paired bootstrap intervals. The step from Model 2 to Model 3 is indistinguishable from zero for both learners.}
+    \label{fig:paired}
+\end{figure}
 
-\subsection{Methods}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig_capture.png}
+    \caption{Share of the 227 acquired test companies found in the top 10\% of XGBoost scores (about 290 companies). Random selection would find 10\%.}
+    \label{fig:capture}
+\end{figure}
 
-This section describes what exactly you will be working on.
-What are you building? How will it combine/incorporate ideas from the literature? Be specific about what you will be doing: talk about the specific algorithm you will implement/use, the specific dataset/platform/API, and what the outcome of your project will look like.
-All of these decisions should be justified as well.
+\subsection{Robustness}
 
-\subsection{Evaluation Metrics}
+The finding for network position holds across the checks that were fixed in advance (Table \ref{tbl:robust}). For Model 2 to Model 3, the AUC interval includes zero in every design and learner except one. In the smallest design, the original acquired-or-IPO versus closed label with a 2009 cutoff (489 test companies), XGBoost performs \textit{worse} with centrality ($-0.026$ [$-0.051$, $-0.002$]), which is consistent with overfitting the extra features on a small sample and constitutes a loss rather than a gain. The three network variants (weighted PageRank, a trailing five-year window, and sampled closeness and betweenness) also leave AUC essentially unchanged, with differences between $-0.004$ and $+0.007$. Across all Model 2 to Model 3 comparisons, 54 intervals were examined (18 combinations of design and learner, with three metrics each). Two exclude zero: the loss described above, and a gain of +0.023 in XGBoost average precision for the closeness and betweenness variant. Approximately 2.7 would be expected by chance at the 95\% level, so the second is treated as exploratory.
 
-This section describes how you will evaluate your project.
-What will you be measuring, and how will you measure it?
-You might think about what would result in an F, a C, or an A for comps.
-Alternately, think about what are the minimal requirements for passing the class, what you might do if you had more time and resources, and what the best case scenario would be if everything went swimmingly.
+\begin{table*}[t]
+    \centering
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Design} & \textbf{Test companies / acquired} & \textbf{Logistic} & \textbf{XGBoost} \\
+        \midrule
+        3-year acquisition (primary)        & 2,905 / 227   & $-$0.003 [$-$0.008, +0.002] & +0.004 [$-$0.006, +0.013] \\
+        5-year acquisition                  & 2,513 / 359   & $-$0.001 [$-$0.004, +0.002] & $-$0.004 [$-$0.013, +0.005] \\
+        Follow-on round within 24 months    & 3,380 / 1,330 & $-$0.001 [$-$0.003, +0.000] & +0.001 [$-$0.003, +0.004] \\
+        Acquired or IPO vs. closed, 2011    & 651 / 384     & +0.001 [$-$0.001, +0.002] & $-$0.004 [$-$0.015, +0.009] \\
+        Acquired or IPO vs. closed, 2009    & 489 / 387     & $-$0.003 [$-$0.008, +0.001] & $-$0.026 [$-$0.051, $-$0.002] \\
+        Companies with investor records only & 1,742 / 182   & $-$0.005 [$-$0.011, +0.002] & +0.008 [$-$0.007, +0.023] \\
+        \bottomrule
+    \end{tabular}
+    \caption{Change in test AUC from Model 2 to Model 3 under each pre-specified design, with 95\% paired bootstrap intervals.}
+    \label{tbl:robust}
+\end{table*}
 
-\subsection{Results and Discussion}
+\subsection{What the Models Use}
 
-limitations
+To identify which information the XGBoost model relies on, SHAP values \cite{Lundberg2017} were computed for Model 3 on the test companies. SHAP assigns each prediction a contribution from every feature, and averaging the absolute contributions within a group of features gives that group's share of the model's total. Investor history accounts for 42.5\% of the model's credit, company age for 13.2\%, industry for 13.1\%, network position for 10.8\%, location for 10.1\%, first round for 9.6\%, and the investor flag for 0.7\%. The two most important individual features are the mean size of the investors' earlier portfolios and the number of investors, and more of either raises the predicted probability.
 
-\subsection{Ethical Considerations}
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig_shap.png}
+    \caption{Share of the Model 3 XGBoost model's mean absolute SHAP value by feature group, on the test companies. The investor-presence flag (0.7\%) is omitted.}
+    \label{fig:shap}
+\end{figure}
 
-Are there any ethical concerns that might arise from your project?
-You might think about whether your project perpetuates societal inequity (or could be used by others to do so), whether the data/platforms you are using is collected with informed consent and free of bias, and whether you might be subject to technological solutionism instead of working support/better the public infrastructure.
-Include a discussion of how you plan to mitigate these issues in your project.
+Importance, however, is not added value. Network position takes roughly a tenth of the model's credit yet adds no test AUC, probably because it overlaps with investor count and portfolio size, although this overlap was not tested directly. The investor flag has a small share only because the investor count already encodes it. The paired comparisons, not SHAP, are what answer the research question.
 
-\subsection{Timeline}
+\subsection{Where the Model Fails}
 
-A timeline of major milestones, with specific items to be completed by specific dates/months.
-Note that this timeline must start over the summer; otherwise you will unlikely have enough time to complete a project of the expected scope.
-As part of the discussion around your timeline, talk about what you already know that would help you with the project, and what you expect to have to learn to be successful.
-Include programming languages, technical concepts, as well as processes (e.g., user testing).
+The model's errors were examined after the test results were seen, so this analysis is exploratory. The top 10\% of scores contains 67 of the 227 acquired companies (29.5\%), which leaves 160 missed, and 224 of the 291 top-scored companies (77\%) were not acquired within three years. Caught companies are typically young, heavily backed seed companies, with a median of four investors and a median age of one year. The model catches none of the 45 acquired companies that have no investor records, whose acquisition rate is 3.9\% against 10.4\% for companies with records, because it has nothing to use. Subgroup results are noisy, with between 10 and 70 acquired companies each: AUC is 0.71 for California companies and 0.59 for New York and Massachusetts companies, and 0.76 for companies first funded by angels against 0.59 for Series B. The individual subgroups are not interpreted.
 
-\subsection{Replication Instructions}
+\subsection{Discussion}
 
-This section will demonstrate that you have thought through the basics of how your code will work. You should include a diagram of the overall data flow of your program, including what the inputs and outputs of each component will be, and how they will be represented.
+The central finding is a null result with a bounded upper end: where an investor sits in the co-investment network does not improve prediction of quick acquisition once the model knows how many investors a company has and how much experience they have. This should not be read as evidence that network position does not matter. Hochberg et al. \cite{Hochberg2007} found effects of centrality on venture capital fund and company outcomes, but with different data (venture capital funds from 1980 to 1999 rather than Crunchbase startups first funded through 2010), different outcomes (fund exit rates rather than the quick acquisition of a single company), and regressions that control for experience, which is the same kind of information carried by the investor-history features here. A positive association in those regressions and no added predictive gain in this project can both hold. This project asks a narrower question, whether centrality improves out-of-sample prediction beyond investor history, and a feature can matter causally while adding no predictive power if it is already encoded by correlated measures. Overlap between centrality and investor count and portfolio size is the most likely explanation, but it was not tested directly.
 
-\subsection{Code Overview}
+Several alternative explanations remain. The outcome is acquisition within three years, which captures about a fifth of eventual acquisitions, and centrality might matter more for slower or larger outcomes. Crunchbase over-represents visible companies and was back-filled, and investor records are missing for many 2010 companies, so the network is incomplete and probably noisy, which could mask an effect. The test set is also small. The upper end of the XGBoost interval, +0.013 AUC, shows that a small gain remains possible, and a gain of that size cannot be distinguished from none. The 2008 financial crisis falls within the training and test years and was not modeled explicitly; base rates were stable (8.0\% for training and 7.8\% for testing), and a check on different years also showed no gain. The sampled closeness and betweenness values were not independently verified.
 
-\subsection{Appendices}
+Finally, the results are predictive and not causal, and they are retrospective, drawn from 2013 data. They show which companies resembled quick acquisitions, not why they were acquired, and they say nothing about whether the approach would work today.
 
-\section{Project-Specific Guidance}
+\subsection{Future Work}
 
-\subsection{Machine Learning}
+Several extensions follow from the limitations above. The error analysis shows where the models fail: they catch none of the 45 acquisitions with no investor records and do much better when four or more investors are involved, so future work could investigate why the remaining acquisitions are missed, including whether founder and team information, which this export does not contain, would help. Richer network measures could also capture more than overall position, such as ties to well-connected co-investors or changes in an investor's position over time, and a direct test of how much centrality overlaps with investor count would turn the explanation offered above into a result. Network position might also matter for outcomes other than quick acquisition, such as IPOs or follow-on funding, and for time windows longer than three years, which a survival or time-to-event model could handle without a fixed window. Finally, repeating the analysis on a more recent dataset with closure and IPO dates would remove the restriction to acquisitions and would test whether the findings hold in a venture market that has changed substantially since 2013.
 
-\subsection{Mobile and Web Apps}
+\section{Ethical Considerations}
 
-\subsection{Games and Experiences}
+Machine learning systems applied to venture capital are not ethically neutral. This section considers the data, the features, the outcome, and the potential uses of the model, and it describes the choices made to reduce harm.
 
-\section{Tips and Advice}
+\subsection{Who the Data Leave Out}
 
-\subsection{The Academic Voice}
+The data come from Crunchbase, which users edit and which favors companies and investors that are visible enough to be listed. \.Zbikowski and Antosiuk \cite{Zbikowski2021} note that Crunchbase probably under-represents companies that did not survive, and that some companies marked as active have in fact stopped operating. Investor records are especially uneven in these data: they are listed for 94\% of companies first funded in 2005 and for 58\% of those first funded in 2010. The consequences are concrete. Of the 227 companies acquired in the test set, 45 have no investor records, and the model caught none of them in its top 10\% of scores. A model that depends on investor information therefore systematically overlooks companies that raised money outside the investors Crunchbase tracks. It is not possible to tell how many of these are founders who lack access to established investors and how many are simply poorly documented.
 
-Although you may already have a lot of practice with college-level writing, the \cite{InkAndSwitch2022AcademishVoice}
+\subsection{Rewarding Access That Already Exists}
+
+The strongest predictors in the model are the number of a company's investors and the size of their earlier portfolios, and investor history accounts for 42.5\% of the XGBoost model's credit. In practice, a model of this kind prefers companies that already have well-connected backers. If investors used it to decide where to look, it would direct attention toward companies that are already well positioned, and it could entrench the advantages of those who already hold networks. This is the dynamic Benjamin \cite{Benjamin2019} describes as the reproduction of existing inequities through systems that appear objective because they are computational, and it echoes Pasquale's \cite{Pasquale2015} concern about opaque systems that concentrate informational power.
+
+Access to networks is not distributed evenly. The Harvard Kennedy School Women and Public Policy Program reports that networks are central to venture capital, that people tend to co-invest and partner with similar others, and that this disadvantages women, with all-female founding teams receiving about 2.3\% of venture capital funding in 2018 \cite{HKSWAPPP}. Cassion et al. \cite{Cassion2021} analyze over 48,000 Crunchbase companies and find that, in all but two of the 20 industries they examine, male-led teams received the highest average funding. They also show that machine-learning models built on founder characteristics rely heavily on the CEO's gender, and they warn that features such as prior exits, which do not record gender directly, can still perpetuate bias because women have had less access to funding and therefore fewer past exits. The investor-history features in this project are not founder characteristics, but they carry a comparable risk: they measure a history of access, and the model treats that history as a sign of quality. Hochberg et al. \cite{Hochberg2007} describe network position as giving investors access to deal flow and to co-investment opportunities, although they argue that it is not merely a proxy for deal flow. Because access is part of what network position measures, a prediction based on it can reward access itself, which is not the same as rewarding a better company.
+
+\subsection{What Could and Could Not Be Checked}
+
+The features do not include founder gender, race, or any other personal attribute, and the export contains no founder demographics. The audit of model performance across founder subgroups that Costanza-Chock \cite{CostanzaChock2020} advocates, and that this project's proposal intended to carry out where data permit, was therefore not possible. Performance was compared across places and industries after the test results were seen. AUC was 0.71 for California companies and 0.59 for New York and Massachusetts companies, and it varied widely across industries and first-round types. These subgroups are small, with between 10 and 70 acquired companies each, so the numbers are noisy, but they show that the model's accuracy is not uniform. Location and industry can also stand in for characteristics that were not measured, and a model that uses them can disadvantage whole regions or sectors.
+
+\subsection{What Counts as Success}
+
+The outcome, acquisition within three years, carries values of its own. An acquisition is not a measure of social benefit, job creation, or a founder's own goals, and the label favors fast-exit sectors over companies that take longer or choose to remain independent. In the test data, web companies were acquired within three years at a rate of 15.7\%, about twice the overall rate of 7.8\%, so a model trained to find quick acquisitions is likely to favor sectors of that kind. Treating every company that was not acquired within three years as a failure, including those acquired in year four, also misdescribes many successful companies. The paper therefore states this limit explicitly and describes the result as the prediction of quick acquisition and not of success in general.
+
+\subsection{Misuse and Mitigation}
+
+The results are predictive and retrospective, drawn from 2013 data. A reader could mistake a null result for network position as evidence that connections do not matter, or a positive predictive result as a guide to investment, and neither reading is supported. The project did not build a tool for ranking companies, and the trained models are not deployed as a prediction service or recommended for investment decisions. Consistent with the ACM Code of Ethics \cite{ACM2018}, which asks computing professionals to consider the broader consequences of their work and to avoid harm, the project mitigates these risks in several ways: no personal attributes were used as inputs, the failures of the model and the groups it fails are reported, every limitation of the data and the label is described, and the results are presented as associations and not causes. Predicting who will be funded or acquired also does not address why some founders have less access, and better prediction tools should not substitute for work on funding and support for people outside existing networks. The data are public and licensed for reuse with attribution under Crunchbase's licensing policy, and they describe companies and investors rather than private individuals.
 
 \printbibliography
 
 \appendix
 
-\clearpage
+\section{Replication Instructions}
 
-\onecolumn
+All code, raw data and results are in the public repository for this project. The raw Crunchbase files are included in \texttt{data/raw/}.
 
-\section{Paper Rubric}
-\begin{landscape}\small
-\begin{longtable}{p{0.19\linewidth} | p{0.19\linewidth} | p{0.19\linewidth} | p{0.19\linewidth} | p{0.19\linewidth}}
-\textbf{CONTENT AREA}
-    & \textbf{Excellent}
-    & \textbf{Good}
-    & \textbf{Marginal}
-    & \textbf{Unacceptable} \\
-\toprule \endhead
-\textbf{Problem Statement} - What problem are you solving? Why is it important?
-    & \cellcolor{excellent} The problem to be solved is clearly stated, and its importance and value clearly laid out. All relevant societal context is discussed, as it relates to and will influence the project.
-    & \cellcolor{good} The problem to be solved is clearly stated, but its importance and value overstated. Most relevant societal context is discussed, but may need clarification on how it relates to or will influence the project.
-    & \cellcolor{marginal} The problem to be solved is only vaguely stated, and its importance and value overstated. Significant social context is missing, or the context does not readily relate to the project.
-    & \cellcolor{unacceptable} There is no clear problem to be solved, with minimal explanation of the importance/value of the project. Little to no societal context is presented. \\
-\midrule
-\textbf{Technical Background} - What does someone need to know to understand the problem?
-    & \cellcolor{excellent} All technical terms are defined as they are used and understandable for the average CS student. Relevant mathematical and algorithmic concepts are introduced and explained.
-    & \cellcolor{good} Most technical terms are defined as they are used, but may require additional study for the average CS student. Some relevant mathematical and algorithmic concepts are missing.
-    & \cellcolor{marginal} Most technical terms are defined, or include jargon not understandable by the average CS student. Many relevant mathematical and algorithmic concepts are missing.
-    & \cellcolor{unacceptable} The importance/value of the project is never explained. Many technical terms are undefined, or include jargon only the author understands. The necessary mathematical and algorithmic concepts are missing. \\
-\midrule
-\textbf{Prior Work} - How have other people solved similar problems? What inspirations are you drawing from?
-    & \cellcolor{excellent} All literature/prior work cited is relevant, and no relevant literature/work is missing. Papers are discussed in thematic groups, highlighting how they are connected. The discussion highlights how the literature influenced the project.
-    & \cellcolor{good} The majority of the literature cited is relevant, but may be missing important areas of review. Papers are discussed in thematic groups, but with missing connections. Irrelevant details may be included in the description and key contributions to the project may be missing.
-    & \cellcolor{marginal} Most of the literature/work cited is relevant, but many are not or may be missing. Papers are discussed in thematic groups, but with little or no connections. Descriptions include many irrelevant details, with unclear or missing contributions to the project.
-    & \cellcolor{unacceptable} Most of the literature/work cited is irrelevant to the project. Papers are discussed individually with minimal connections. Significant or foundational work in the area is not included. Descriptions include irrelevant details or incorrect claims. \\
-\midrule
-\textbf{Methods} - How did you go about solving the problem? What did you do?
-    & \cellcolor{excellent} The approach to the project is clearly laid out, and justified with respect to literature and the goals of the project. Intermediate decisions are explained and evidence for choosing between approaches presented. Prior and current work is clearly delineated.
-    & \cellcolor{good} The approach to the project is laid out and justified, with minor details missing. Intermediate decisions may be missing. Alternative approaches are listed, but not the evidence for rejecting them. Prior and current work is delineated, with some areas of confusion
-    & \cellcolor{marginal} The approach to the project is laid out, with insufficient detail. Intermediate decisions are not mentioned. The methods are only barely justified. No consideration to alternate approaches is given. The boundary between prior and current work is unclear.
-    & \cellcolor{unacceptable} No methods, or methods that do not correspond to what was actually done. Intermediate decisions are unexplained and inexplicable. Prior and current work is muddled, or work is overstated or plagiarized. \\
-\midrule
-\textbf{Evaluation Metrics} - How will we know that the problem has been solved?
-    & \cellcolor{excellent} The metrics used and method of collection are appropriate, clearly explained, and justified with respect to the literature and the problem to be solved. Other metrics and why they are not used are discussed.
-    & \cellcolor{good} The metrics used and method of collection are appropriate and clearly explained, although the justification may need work. Some other metrics are considered, but with weak reasons for not using them.
-    & \cellcolor{marginal} The metrics used and method of collection are marginally appropriate, but not clearly explained and with minimal justification. No other metrics were considered.
-    & \cellcolor{unacceptable} No metrics were given, or the specific method of calculation unclear. The metrics are not justified or do not match the goals of the project. \\
-\midrule
-\textbf{Results and Discussion} - Did you actually solve the problem? Why/Why not?
-    & \cellcolor{excellent} The stated metrics are used and the results explained with respect to the methods. Alternate explanations and caveats to the results are explored. The results are connected to the goals of the project.
-    & \cellcolor{good} The stated metrics are used and the results explained, although they may not be verified. Some caveats are listed, but alternate explanations are not considered. The results are connected to the goals of the project.
-    & \cellcolor{marginal} The stated metrics are used, but with no explanation of why those results occurred. Little to no caveats or alternate explanations are explored. The results have minimal connection to the goals of the project.
-    & \cellcolor{unacceptable} No results, or results that do not match the evaluation metrics or the project goals. \\
-\midrule
-\textbf{Ethical Considerations} - Why might people want to be careful about your project? What difficult decisions did you have to make?
-    & \cellcolor{excellent} The project is considered both in its complete technological and societal context. Issues of bias and diversity are explored in detail, and potential contributions to global and local inequity examined. Relevant literature is cited.
-    & \cellcolor{good} Both technological and societal context of the project is explored, although some considerations may be missing. Issues of bias and diversity are explored, as are potential contributions to global and local inequity. Little to no relevant literature is cited.
-    & \cellcolor{marginal} Only one of technological or societal context is considered, in insufficient detail. Issues of bias and diversity are explored in brief, as are contributions to global/local inequity. No relevant literature is cited. 
-    & \cellcolor{unacceptable} Ethical considerations are non existent or perfunctory. Issues of bias and diversity are glossed over or ignored, as are potential contributions to global and local inequity. Little to no relevant literature is cited. \\
-\midrule
-\textbf{Replication Instructions} - How would someone else use your project? (this should be an appendix to your paper; this does not count towards your page requirement/limit)
-    & \cellcolor{excellent} All software used by the project is listed, with instructions that successfully allow another CS student to execute it. Particular attention is paid to future-proving the instructions (eg. package version, VMs, etc.)
-    & \cellcolor{good} All software used by the project is listed, with instructions that successfully allow another CS student to execute it. Reproduction may require additional steps (eg. unguided installation of software).
-    & \cellcolor{marginal} Some software or steps for reproducing the project are missing or incorrect, requiring minor fixes. Reproduction may require additional steps (eg. unguided installation of software).
-    & \cellcolor{unacceptable} Some software or steps for reproducing the project are missing or incorrect, requiring major fixes or debugging. Additional requirements may be missing entirely and uninferable from what is provided. \\
-\midrule
-\textbf{Code Architecture Overview} - How would someone else extend your project? (this should be an appendix to your paper; this does not count towards your page requirement/limit)
-    & \cellcolor{excellent} The organization of the code is clearly laid out/diagrammed, with justification. Another developer could use the overview to extend or debug the project.
-    & \cellcolor{good} The organization of the code with incomplete justification. Another developer could discuss the merits of the code, but not contribute.
-    & \cellcolor{marginal} Boundaries between project components are awkward. The text is descriptive of the organization but does not aid understanding. Another developer will have trouble understanding the code.
-    & \cellcolor{unacceptable} Boundaries between project components are bizarre or non-existent. Another developer is better off starting from scratch. \\
-\end{longtable}
-\end{landscape}
+\subsection{Environment}
+
+The results were produced and checked on Python 3.12. The pinned package versions are in \texttt{requirements.txt}: pandas 2.3.3, numpy 2.2.6, scikit-learn 1.7.2, scipy 1.15.3, networkx 3.4.2 and xgboost 3.2.0. No GPU is needed. The full pipeline takes about five minutes on four CPU cores.
+
+\subsection{Steps}
+
+\begin{enumerate}
+    \item Clone the repository and change into its folder.
+    \item Create and activate a virtual environment, then run \texttt{pip install -r requirements.txt}.
+    \item Run \texttt{bash run\_all.sh}. This rebuilds every file in \texttt{data/processed/} and \texttt{results/} from the four raw CSV files and overwrites existing ones.
+    \item Optionally, compare against a second copy of the repository with \texttt{python src/11\_check\_reproduction.py PATH}. It checks all processed and result files to $10^{-9}$ and prints ``OK, reproduced''.
+\end{enumerate}
+
+Random seeds are fixed (\texttt{SEED = 0}). Step 7 checks the expected counts (8,062 companies, 641 positives; 5,157 training and 2,905 test companies) and stops if they differ. Results may differ in the third decimal place with other package versions.
+
+\section{Code Architecture Overview}
+
+Figure \ref{fig:pipeline} shows how the scripts connect.
+
+\begin{figure*}[t]
+    \centering
+    \begin{tikzpicture}[
+        font=\footnotesize,
+        box/.style={draw, rounded corners=2pt, align=center, minimum height=0.8cm, text width=2.5cm, fill=white},
+        data/.style={box, fill=teal!12},
+        arr/.style={-{Stealth[length=2mm]}, thick}
+      ]
+      \node[data] (raw) at (0,0) {Raw CSVs\\ \texttt{data/raw/}};
+      \node[box] (s01) at (3.2,0) {01 join and clean};
+      \node[box] (s02) at (6.6,1.5) {02 Model 1 features};
+      \node[box] (s04) at (6.6,0.5) {04 Model 2 features};
+      \node[box] (s06) at (6.6,-0.5) {06 Model 3 features};
+      \node[box] (s07) at (6.6,-1.5) {07 labels};
+      \node[box] (s08) at (10.0,0) {08 train and evaluate};
+      \node[box] (s09) at (13.2,0.8) {09 paired contrasts};
+      \node[box] (s10) at (13.2,-0.8) {10 SHAP and lift};
+      \node[data] (res) at (16.2,0) {Results\\ \texttt{results/}};
+      \draw[arr] (raw) -- (s01);
+      \foreach \n in {s02,s04,s06,s07} { \draw[arr] (s01) -- (\n); \draw[arr] (\n) -- (s08); }
+      \draw[arr] (s08) -- (s09);
+      \draw[arr] (s08) -- (s10);
+      \draw[arr] (s09) -- (res);
+      \draw[arr] (s10) -- (res);
+    \end{tikzpicture}
+    \caption{Data flow of the pipeline. Steps 01 to 10 and then 12 run in order from \texttt{run\_all.sh}. Step 03 holds the shared training code used by step 08, step 12 draws the paper's figures from the results, and step 11 compares a rerun against saved results.}
+    \label{fig:pipeline}
+\end{figure*}
+
+The pipeline is a sequence of scripts in \texttt{src/}, run in order by \texttt{run\_all.sh}. Each script reads CSV files and writes CSV or JSON files, and files are joined on the company \texttt{permalink}.
+
+\begin{description}
+    \item[01 \texttt{01\_join\_clean.py}] Reads the four raw CSVs. Writes \texttt{companies\_clean.csv} (one row per company, with its cutoff date) and \texttt{investments\_clean.csv} (one row per investment, sorted by date).
+    \item[02 \texttt{02\_features\_model1.py}] Writes \texttt{features\_m1.csv}: startup facts known at first funding.
+    \item[04 \texttt{04\_features\_model2.py}] Writes \texttt{features\_m2.csv}: investor history from deals before first funding, plus the investor-records flag.
+    \item[06 \texttt{06\_features\_model3.py}] Builds the co-investment graph at quarterly snapshots and writes centrality features. Four variants are written (unweighted primary, weighted, trailing five years, sampled closeness and betweenness). \texttt{06b\_verify\_model3.py} is an independent check of these features.
+    \item[07 \texttt{07\_build\_labels.py}] Writes one label file per design (\texttt{labels\_h3.csv} and others) with columns \texttt{permalink}, \texttt{cutoff\_year} and \texttt{label}.
+    \item[08 \texttt{08\_eval\_design.py}] Trains and evaluates one model on one design, using the learners and preprocessing in \texttt{03\_train\_eval.py}. Writes metrics (JSON) and test predictions (CSV) to \texttt{results/}. \texttt{run\_final.sh} calls it for every design and model.
+    \item[09 \texttt{09\_paired\_contrasts.py}] Reads saved predictions and writes \texttt{paired\_contrasts.csv}.
+    \item[10 \texttt{10\_shap\_lift.py}] Retrains the XGBoost models and writes SHAP and lift files.
+    \item[12 \texttt{12\_make\_figures.py}] Reads \texttt{results/} and the processed investments file and writes the paper's figures to \texttt{figures/} as PNG files.
+\end{description}
+
+Feature files for different models are combined by joining on \texttt{permalink}, so each model is the previous model's features plus one new file. The \texttt{followups/} folder holds the exploratory error analysis and the script that extracts data for the poster figures.
 
 \end{document}
