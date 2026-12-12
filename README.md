@@ -52,15 +52,3 @@ Other scripts: `src/03_train_eval.py` holds the learners and hyperparameters (im
   `base_score` of XGBoost 3.x. The `shap` package is not needed.
 - Decisions and reasoning are in the project docs: `comps_decision_log.md`, `comps_plan_risk_check.md`,
   `comps_results_new_primary.md`.
-
-## Verified clean rerun (2026-12-10)
-Repeated on Python 3.10.12 in a fresh virtual environment with the pinned `requirements.txt` (code + raw CSVs only):
-all results matched the saved ones (`RESULT: OK, reproduced`). Python 3.10 and 3.12 both give identical numbers.
-
-### Earlier verified rerun (2026-11-12)
-Code plus the four raw CSVs only, in a fresh folder, then `run_all.sh`: all 72 `data/processed` and `results` files
-matched the saved ones to 1e-9 (`src/11_check_reproduction.py`). Runtime: about 4 minutes in total on 4 cores; steps 01-06
-together about 1 minute, step 08 about 1-2 minutes, step 09 about 75 s, step 10 about 1 s.
-Files in `results/` that `run_all.sh` does NOT regenerate: `h3_val__*` (train-only validation run used for debugging;
-`python src/08_eval_design.py --validate ...`) and the unprefixed `model1/2/3_*` and `*_inv_subset_*` files
-(earlier exploratory runs from the first design).
